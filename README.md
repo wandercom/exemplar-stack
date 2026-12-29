@@ -1,98 +1,65 @@
 # Exemplar Stack
 
-Exemplar is a component stack for contract-driven, observable, human-governed
-automation in small-business operator workflows. Reeve currently contains
-first implementations of some stack disciplines, but those disciplines are
-stack components, not Reeve features.
+Sixteen principles for running software that people and AI agents change and operate together. Each one names a failure it prevents and a check that proves you meet it.
 
-The integration stance is proactive: safety, routing, anomaly, authority,
-audit, and smoke controls are wired before a customer-visible failure proves
-the need. Implementation can phase by maturity, but these controls are part of
-the gold-standard operating environment.
+They fit any architecture, language or vendor. You don't need any particular tool, and you don't need all sixteen. The runnable example is [wandercom/exemplar](https://github.com/wandercom/exemplar), whose [guide](https://github.com/wandercom/exemplar/blob/main/ECOSYSTEM.md) covers the principles that apply inside one program.
 
-For an infrastructure-team handoff that explains the operational invariants,
-composition paths, failure semantics, and capability introduced by the tool
-suite, read [docs/infrastructure-handoff.md](docs/infrastructure-handoff.md).
-For the workspace inventory that separates core Exemplar tools from
-supporting, adjacent, research, and non-tool repos, read
-[docs/code-inventory.md](docs/code-inventory.md).
+## Start here
 
-## Component Map
+1. Pick the last incident that hurt.
+2. Find the principle below that would have caught it.
+3. Look for where one of your systems already meets it, and copy that pattern.
+4. Add the check, run it on every change, and stop until the next one earns its place.
 
-| Component | Language | Charter | Primary consumers | ADR |
-| --- | --- | --- | --- | --- |
-| Constrain | Python | Interview and synthesize stack artifacts from problem intent. | Pact, Ledger, Arbiter, Baton | `constrain/README.md` |
-| Pact | Python | Contract-first decomposition, tests, and agent implementation pipeline. | Reeve, Sentinel, Arbiter | `pact/README.md` |
-| Reeve | TypeScript | Operator-facing business automation and first integration host. | Operators, Baton, Tessera | `reeve/docs/stack-roadmap.md` |
-| Baton | Python | Circuit orchestration, adapter control, taint scanning, canary routing. | Reeve, stack-smoke | `baton/CLAUDE.md` |
-| Ledger | Python | Field classification and obligation registry. | Baton, Reeve, Sentinel | `ledger/CLAUDE.md` |
-| Arbiter | Python | Access auditing, consistency analysis, blast-radius classification, and trust enforcement. | Baton, Ledger, Sentinel | `arbiter/README.md` |
-| Sentinel | Python | PACT-key attribution and enforcement severity. | Baton, Reeve | `sentinel/design.md` |
-| Tessera | Rust | Self-validating executable document and hash-chain evidence format. | Reeve, scram, witness | `tessera/README.md` |
-| Chronicler | Python | Event collection and story assembly from spans, logs, webhooks, and incidents. | Reeve, Sentinel, Vigil | `chronicler/README.md` |
-| Stigmergy | Python | Organizational pattern discovery over work artifacts and correlated stories. | Chronicler, Apprentice, operators | `stigmergy/README.md` |
-| Apprentice | Python | Distill repeated frontier-model tasks into cheaper local models with quality gates. | Reeve, Chronicler, Stigmergy | `apprentice/README.md` |
-| Signet | Rust | Sovereign credential vault, proof, and agent authority policy. | Reeve, witness, operator identity | `signet/README.md` |
-| Cartographer | Python | Stack adoption, discovery, and compatibility checks for existing codebases. | Infrastructure team, CI | `cartographer/README.md` |
-| aegis | TypeScript + Python | Hot-path resource budgets and egress wrappers with golden vectors plus differential fuzzing. | Reeve, Baton | `aegis/ADR-001-extraction.md` |
-| covenant | TypeScript + Python | Zod-canonical contracts exported to committed JSON Schema for Python consumers. | Reeve, Baton, Ledger, Sentinel | `covenant/ADR-001-extraction.md` |
-| vigil | Python | Off-path anomaly detection using rolling quantile baselines over stack event streams. | Baton, Reeve dashboard | `vigil/ADR-001-extraction.md` |
-| scram | Python | Emergency kill switch and read-only/quarantine actions. | Reeve, Baton, witness | `scram/ADR-001-extraction.md` |
-| witness | TypeScript | Human-in-the-loop decisions and two-person approval. | Reeve, scram | `witness/ADR-001-extraction.md` |
+## Before you build
 
-## Dependency Shape
+| Principle | It prevents | Proof that you meet it |
+|---|---|---|
+| **Write the intent down where a machine can read it** | Rules that live only in a chat or in one person's head | A change that breaks the rule fails a check that reads it |
+| **Look at what exists before you govern it** | Rules written for an imagined system | A list drawn from the code and live traffic, with its gaps marked |
+| **Check data at every boundary** | A payload that passes the type checker and breaks the receiver | A malformed payload is refused, and drift between two copies of a contract fails the build |
+| **Declare what each piece of data requires, once** | Personal data in a log because one of five lists was out of date | Masking and retention come from one declaration, and a test value marked private never reaches a log |
 
-```text
-Constrain ──synthesizes──> Pact ──contracts/tests──> Reeve
+## While it runs
 
-Reeve ──emits events──> Baton ──taint/attribution──> Sentinel
-  │                       │
-  │                       ├──reads classifications──> Ledger
-  │                       └──forwards spans/findings──> Arbiter
-  │
-  ├──writes audit evidence──> Tessera
-  ├──emits stories/events───> Chronicler ──patterns──> Stigmergy
-  ├──uses credentials/proofs──> Signet
-  ├──feeds repeatable tasks───> Apprentice
-  ├──uses hot-path budgets──> aegis
-  ├──validates contracts───> covenant
-  ├──surfaces anomalies────> vigil
-  ├──registers conditions──> scram
-  └──routes human review───> witness
+| Principle | It prevents | Proof that you meet it |
+|---|---|---|
+| **Put a limit on every wait** | One slow dependency that uses up every worker | When the dependency never answers, the caller gives up within its limit and frees what it held. A normal answer still gets through |
+| **Be able to redirect or stop traffic to any dependency** | An outage handled by editing business logic | For each dependency you say you can stop: traffic to it ends, and work that doesn't need it carries on |
+| **Let health decide what is allowed** | Writes that carry on while the database is unreachable | With a dependency down, the action that needs it is refused and changes nothing, and other actions still work |
+| **Judge access by what happened as well as what was declared** | A permission list that is right on paper and wrong in use | Observed access is compared with the policy, and differences are reported |
+| **Give credentials a narrow scope and an end date** | One leaked key that opens everything | A key works for its own job, and is refused outside that job, after its end date and once revoked |
 
-Cartographer scans existing systems and drafts Constrain/Pact/Ledger/Arbiter/
-Baton/Sentinel artifacts before a component is fully onboarded.
-```
+## When it goes wrong
 
-## Production-Stability Disciplines
+| Principle | It prevents | Proof that you meet it |
+|---|---|---|
+| **Have an emergency stop, and practise it** | Working out how to stop a runaway process during the incident | In a drill, it stopped what it should, left the rest alone, and you recovered. The record says when and what happened |
+| **Notice drift before it reaches an alarm** | A slow decline that no fixed threshold catches | A baseline for each important operation, and a person who sees the unusual ones |
+| **Join events into one story** | Three teams reading three logs of the same failure | From one identifier you can pull up every event for a request, from every service it touched, in order |
 
-- Budget every hot-path external resource through aegis.
-- Validate wire contracts through covenant before cross-component egress;
-  TypeScript Zod contracts are canonical and JSON Schema export drift is a CI failure.
-- Use Ledger for data obligations and Arbiter for access/trust/blast-radius
-  findings derived from observed behavior.
-- Emit component health through peer APIs rather than a shared health table.
-- Correlate raw events into stories through Chronicler before feeding pattern
-  consumers such as Vigil, Stigmergy, and Apprentice.
-- Use Cartographer during adoption and CI compatibility checks to discover
-  missing stack artifacts before runtime.
-- Keep stack-wide and continuous smoke assertions in the `stack-smoke` repo.
-- Keep Reeve-specific migrations to extracted libraries in Wave 3, after
-  component ADRs and skeletons land.
+## As it learns
 
-## Current Status
+| Principle | It prevents | Proof that you meet it |
+|---|---|---|
+| **Make human judgment part of the system** | Approvals that can't be found, or that covered something else | An action with no approval, a refusal, or an approval for an older version has no effect, and an approved one goes ahead. Each decision records who, what, why and when |
+| **Look for patterns across tools** | The same coordination problem showing up as five unrelated bugs | Someone reads across the work tracker, reviews and incidents, on a schedule |
+| **Move work to a cheaper model only on evidence** | Saving money by quietly getting worse | The cheaper model meets a quality and cost bar set before the test, on real cases it hasn't seen, and you have practised moving back |
+| **Test the whole path** | Parts that pass alone and fail together | One check drives a real request through everything, and fails unless the answer and the changes it should cause are the ones you expected |
 
-- `aegis`, `covenant`, `vigil`, `scram`, and `witness` are standalone public
-  repos with `v0.1.0` releases.
-- `baton`, `ledger`, `arbiter`, `chronicler`, `stigmergy`, `cartographer`,
-  `stack-smoke`, and this overview repo are part of the broader Exemplar
-  tooling surface.
-- `baton-stack` is deployed on Fly and participates in live stack-smoke via
-  `/api/snapshot` and `/v1/about`.
-- Reeve is the first production integration host. It is deployed to staging and
-  production with smoke checks for liveness, readiness, audit-chain shape,
-  stack mode, and registry population.
-- The next phase is composition: migrate Reeve to consume the extracted
-  libraries, make Scram dispatchers real, surface Vigil in the operator
-  dashboard, keep continuous smoke running, and promote `stack-smoke` into a
-  full multi-service scenario.
+## How to operate by them
+
+1. **A check beats a document.** If a rule matters, something should fail when it's broken.
+2. **Say what is only a stub.** Don't describe an emergency stop as real until it has stopped something.
+3. **When a safety check can't tell, it says no.** Missing contracts, stale health and unknown states reduce what is allowed.
+4. **Optional work may fail quietly. Nothing else may.** A failed step that may already have taken effect needs cleanup, not a blind retry.
+5. **Check the running system after every change.** A process that started is not yet a service that works.
+6. **Record which version of everything is running.**
+
+## When a principle isn't worth it
+
+A small internal tool rarely needs traffic control, drift baselines or patterns across tools. Limits on waits, checks at boundaries, narrow credentials and one test of the whole path pay for themselves almost everywhere.
+
+## Example tools
+
+Open-source projects have explored many of these ideas, including Constrain, Pact, Cartographer, Covenant, Ledger, Aegis, Baton, Arbiter, Signet, Scram, Vigil, Chronicler, Witness, Stigmergy, Apprentice and Tessera. They are examples to learn from. Your existing tools may already do the job.

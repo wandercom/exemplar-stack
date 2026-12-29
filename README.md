@@ -36,7 +36,7 @@ They fit any architecture, language or vendor. You don't need any particular too
 |---|---|---|
 | **Have an emergency stop, and practise it** | Working out how to stop a runaway process during the incident | In a drill, it stopped what it should, left the rest alone, and you recovered. The record says when and what happened |
 | **Notice drift before it reaches an alarm** | A slow decline that no fixed threshold catches | A baseline for each important operation, and a person who sees the unusual ones |
-| **Join events into one story** | Three teams reading three logs of the same failure | One identifier follows a request from start to finish |
+| **Join events into one story** | Three teams reading three logs of the same failure | From one identifier you can pull up every event for a request, from every service it touched, in order |
 
 ## As it learns
 
@@ -45,7 +45,7 @@ They fit any architecture, language or vendor. You don't need any particular too
 | **Make human judgment part of the system** | Approvals that can't be found, or that covered something else | An action with no approval, a refusal, or an approval for an older version has no effect, and an approved one goes ahead. Each decision records who, what, why and when |
 | **Look for patterns across tools** | The same coordination problem showing up as five unrelated bugs | Someone reads across the work tracker, reviews and incidents, on a schedule |
 | **Move work to a cheaper model only on evidence** | Saving money by quietly getting worse | The cheaper model meets a quality and cost bar set before the test, on real cases it hasn't seen, and you have practised moving back |
-| **Test the whole path** | Parts that pass alone and fail together | One check drives a real request through everything and reads the result |
+| **Test the whole path** | Parts that pass alone and fail together | One check drives a real request through everything, and fails unless the answer and the changes it should cause are the ones you expected |
 
 ## How to operate by them
 

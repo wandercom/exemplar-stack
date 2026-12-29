@@ -24,8 +24,8 @@ They fit any architecture, language or vendor. You don't need any particular too
 
 | Principle | It prevents | Proof that you meet it |
 |---|---|---|
-| **Put a limit on every wait** | One slow dependency that uses up every worker | A test where the dependency never answers |
-| **Be able to redirect or stop traffic to any dependency** | An outage handled by editing business logic | You paused or rerouted one on purpose, and the rest kept working |
+| **Put a limit on every wait** | One slow dependency that uses up every worker | When the dependency never answers, the caller gives up within its limit and frees what it held. A normal answer still gets through |
+| **Be able to redirect or stop traffic to any dependency** | An outage handled by editing business logic | For each dependency you say you can stop: traffic to it ends, and work that doesn't need it carries on |
 | **Let health decide what is allowed** | Writes that carry on while the database is unreachable | With a dependency down, the action that needs it is refused and changes nothing, and other actions still work |
 | **Judge access by what happened as well as what was declared** | A permission list that is right on paper and wrong in use | Observed access is compared with the policy, and differences are reported |
 | **Give credentials a narrow scope and an end date** | One leaked key that opens everything | A key works for its own job, and is refused outside that job, after its end date and once revoked |
@@ -44,7 +44,7 @@ They fit any architecture, language or vendor. You don't need any particular too
 |---|---|---|
 | **Make human judgment part of the system** | Approvals that can't be found, or that covered something else | An action with no approval, a refusal, or an approval for an older version has no effect, and an approved one goes ahead. Each decision records who, what, why and when |
 | **Look for patterns across tools** | The same coordination problem showing up as five unrelated bugs | Someone reads across the work tracker, reviews and incidents, on a schedule |
-| **Move work to a cheaper model only on evidence** | Saving money by quietly getting worse | A measured comparison before the move, and a way back |
+| **Move work to a cheaper model only on evidence** | Saving money by quietly getting worse | The cheaper model meets a quality and cost bar set before the test, on real cases it hasn't seen, and you have practised moving back |
 | **Test the whole path** | Parts that pass alone and fail together | One check drives a real request through everything and reads the result |
 
 ## How to operate by them
